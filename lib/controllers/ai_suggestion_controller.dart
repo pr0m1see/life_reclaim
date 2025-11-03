@@ -180,6 +180,11 @@ class AiSuggestionController extends GetxController {
     if (!forceAnalysis && title == lastAnalyzedTask.value) {
       return; // Same task, no need to re-analyze
     }
+
+    if (forceAnalysis) {
+      await _performAnalysis(title);
+      return;
+    }
     
     // Start debounce timer for real-time analysis
     _debounceTimer = Timer(_debounceDelay, () async {

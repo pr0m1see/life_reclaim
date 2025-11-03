@@ -481,14 +481,14 @@ class TaskController extends GetxController {
       
       // 检查是否是该日期激活过的任务
       if (task.startedAt != null && 
-          task.startedAt!.isAfter(startOfDay) && 
+          !task.startedAt!.isBefore(startOfDay) && 
           task.startedAt!.isBefore(endOfDay)) {
         matchesStarted = true;
       }
       
       // 检查是否是该日期完成的任务
       if (task.completedAt != null && 
-          task.completedAt!.isAfter(startOfDay) && 
+          !task.completedAt!.isBefore(startOfDay) && 
           task.completedAt!.isBefore(endOfDay)) {
         matchesCompleted = true;
       }

@@ -374,14 +374,28 @@ class OllamaService {
     try {
       final responseText = response['response'] as String;
       final parsed = jsonDecode(responseText) as Map<String, dynamic>;
+
+      final rawTags = parsed['suggestedTags'];
+      final tags = rawTags is List
+          ? rawTags.map((tag) => tag.toString()).where((tag) => tag.isNotEmpty).toList()
+          : <String>[];
+
+      final rawPriority = parsed['priority'];
+      final priorityString = rawPriority?.toString() ?? 'important_not_urgent';
+
+      final rawEstimatedMinutes = parsed['estimatedMinutes'];
+      final estimatedMinutes = rawEstimatedMinutes is num
+          ? rawEstimatedMinutes.round()
+          : 60;
+
+      final rawConfidence = parsed['confidence'];
+      final confidence = rawConfidence is num ? rawConfidence.toDouble() : 0.5;
       
       return TaskAttributeSuggestion(
-        suggestedTags: (parsed['suggestedTags'] as List)
-            .map((tag) => tag as String)
-            .toList(),
-        suggestedPriority: _parsePriority(parsed['priority'] as String),
-        estimatedMinutes: parsed['estimatedMinutes'] as int,
-        confidence: parsed['confidence'] as double? ?? 0.5,
+        suggestedTags: tags,
+        suggestedPriority: _parsePriority(priorityString),
+        estimatedMinutes: estimatedMinutes,
+        confidence: confidence,
         reasoning: parsed['reasoning'] as String?,
       );
     } catch (e) {
@@ -431,9 +445,9 @@ class OllamaService {
     return null;
   }
   
-  /// 添加到缓存
+  /// ?????
   void _addToCache(String key, List<SubtaskSuggestion> suggestions) {
-    // 限制缓存大小
+    // ??????
     if (_responseCache.length >= _maxCacheSize) {
       final oldestKey = _responseCache.keys.first;
       _responseCache.remove(oldestKey);
@@ -446,7 +460,7 @@ class OllamaService {
   }
 }
 
-/// 任务属性建议
+/// ??????
 class TaskAttributeSuggestion {
   final List<String> suggestedTags;
   final TaskPriority suggestedPriority;
@@ -463,7 +477,7 @@ class TaskAttributeSuggestion {
   });
 }
 
-/// 缓存的响应
+/// ?????
 class _CachedResponse {
   final List<SubtaskSuggestion> suggestions;
   final DateTime timestamp;
@@ -476,7 +490,7 @@ class _CachedResponse {
   bool get isExpired => DateTime.now().difference(timestamp) > OllamaService._cacheExpiry;
 }
 
-/// Ollama服务异常
+/// Ollama????
 class OllamaException implements Exception {
   final String message;
   final int? statusCode;
